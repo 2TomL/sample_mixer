@@ -1,3 +1,31 @@
+// --- Toggle Button Style Logic ---
+const toggleBtn = document.getElementById('toggle-btn-style');
+let useAltButtons = true;
+const btnMap = [
+	{ selector: 'img[alt="Play/Pause"]',
+		newSrc: 'assets/plps_btn.png',
+		oldSrc: 'assets/PP_button.png'
+	},
+	{ selector: 'img[alt="Stop"]',
+		newSrc: 'assets/stop_btn.png',
+		oldSrc: 'assets/S_button.png'
+	}
+];
+function setButtonImages(useAlt) {
+	btnMap.forEach(({selector, newSrc, oldSrc}) => {
+		document.querySelectorAll(selector).forEach(img => {
+			img.src = useAlt ? newSrc : oldSrc;
+		});
+	});
+}
+if (toggleBtn) {
+	toggleBtn.addEventListener('click', () => {
+		useAltButtons = !useAltButtons;
+		setButtonImages(useAltButtons);
+	});
+}
+// Ensure correct images on load
+setButtonImages(true);
 // --- Mix Select Menu functionaliteit ---
 const mixerTabLip = document.getElementById('mixer-tab-lip');
 const mixSelectMenu = document.getElementById('mix-select-menu');
