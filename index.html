@@ -7,6 +7,21 @@
     <link rel="stylesheet" href="mixer.css">
 </head>
 <body>
+    <div class="mixer-container" style="position:relative;">
+        <!-- Mixer Tab/Lip -->
+        <div class="mixer-tab-lip" id="mixer-tab-lip">≡</div>
+
+        <!-- Mix Select Menu -->
+        <div class="mix-select-menu" id="mix-select-menu">
+            <div class="mix-select-header">
+                Select Mix
+                <button class="mix-select-close" id="mix-select-close">&times;</button>
+            </div>
+            <ul class="mix-list">
+                <li data-mix="mix_1">Mix 1: Classic</li>
+                <li data-mix="mix_2">Mix 2: Copy</li>
+            </ul>
+        </div>
     <h1>Sample Mixer</h1>
     <div class="mixer-container">
         <div class="channel" id="high-channel">
@@ -37,7 +52,7 @@
                 </svg>
             </div>
                         <button id="high-toggle" title="Play/Pause">
-                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                            <img class="icon-btn" src="assets/PP_button.png" alt="Play/Pause" />
                         </button>
         </div>
         <div class="channel" id="mid-channel">
@@ -55,7 +70,7 @@
                 </svg>
             </div>
                         <button id="mid-toggle" title="Play/Pause">
-                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                            <img class="icon-btn" src="assets/PP_button.png" alt="Play/Pause" />
                         </button>
 
         </div>
@@ -74,7 +89,7 @@
                 </svg>
             </div>
                         <button id="low-toggle" title="Play/Pause">
-                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                            <img class="icon-btn" src="assets/PP_button.png" alt="Play/Pause" />
                         </button>
 
         </div>
@@ -92,7 +107,7 @@
                     </g>
                 </svg>
             </div>
-            <div style="margin-top:0.5rem;display:flex;gap:0.5rem;">
+            <div class="master-btns">
                                                 <button id="master-toggle" title="Play/Pause" aria-label="Play/Pause">
                                                     <img class="icon-btn" src="assets/PP_button.png" alt="Play/Pause" />
                                                 </button>

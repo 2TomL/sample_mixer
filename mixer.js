@@ -1,8 +1,51 @@
+// --- Mix Select Menu functionaliteit ---
+const mixerTabLip = document.getElementById('mixer-tab-lip');
+const mixSelectMenu = document.getElementById('mix-select-menu');
+if (mixerTabLip && mixSelectMenu) {
+	mixerTabLip.addEventListener('click', () => {
+		mixSelectMenu.classList.toggle('open');
+		if (mixSelectMenu.classList.contains('open')) {
+			document.body.classList.add('hide-tab-lip');
+		} else {
+			document.body.classList.remove('hide-tab-lip');
+		}
+	});
+}
+const mixSelectClose = document.getElementById('mix-select-close');
+if (mixSelectClose && mixSelectMenu) {
+	mixSelectClose.addEventListener('click', () => {
+		mixSelectMenu.classList.remove('open');
+		document.body.classList.remove('hide-tab-lip');
+	});
+}
+const mixList = document.querySelectorAll('.mix-list li');
+mixList.forEach(item => {
+	item.addEventListener('click', (e) => {
+		const mix = e.target.getAttribute('data-mix');
+		loadMixSamples(mix);
+		mixSelectMenu.classList.remove('open');
+		document.body.classList.remove('hide-tab-lip');
+	});
+});
+
+function loadMixSamples(mix) {
+	if (mix === 'mix_1') {
+		samples.low = 'assets/mixer/mix_1/kick.mp3';
+		samples.mid = 'assets/mixer/mix_1/Claps.mp3';
+		samples.high = 'assets/mixer/mix_1/HH.mp3';
+	}
+	if (mix === 'mix_2') {
+		samples.low = 'assets/mixer/mix_2/kick - Copy.mp3';
+		samples.mid = 'assets/mixer/mix_2/Claps - Copy.mp3';
+		samples.high = 'assets/mixer/mix_2/HH - Copy.mp3';
+	}
+	loadAllSamples();
+}
 // Sample Mixer Web Audio API
 const samples = {
-	low: 'assets/mixer/kick.mp3',
-	mid: 'assets/mixer/Claps.mp3',
-	high: 'assets/mixer/HH.mp3'
+	low: 'assets/mixer/mix_1/kick.mp3',
+	mid: 'assets/mixer/mix_1/Claps.mp3',
+	high: 'assets/mixer/mix_1/HH.mp3'
 };
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -147,7 +190,9 @@ function createSVGKnob({ knobId, gradateId, sliderId, sliderShadowId, initial = 
 // --- Mixer Logic ---
 // Load all samples
 async function loadSample(name, url) {
-	const response = await fetch(url);
+	// Encode URL voor spaties en speciale tekens
+	const safeUrl = url.split('/').map(encodeURIComponent).join('/');
+	const response = await fetch(safeUrl);
 	const arrayBuffer = await response.arrayBuffer();
 	const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 	buffers[name] = audioBuffer;
@@ -288,7 +333,10 @@ window.addEventListener('DOMContentLoaded', async () => {
 	});
 
 	// Master play/pause knop (alleen PNG-icoon)
-	document.getElementById('master-toggle').onclick = () => {
+	document.getElementById('master-toggle').onclick = async () => {
+		if (audioCtx.state === 'suspended') {
+			await audioCtx.resume();
+		}
 		if (!isPlaying) {
 			resumeAll();
 		} else {

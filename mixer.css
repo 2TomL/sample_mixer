@@ -1,3 +1,107 @@
+/* Mixer Tab/Lip (Index-tab/lipje) */
+.mixer-tab-lip {
+			position: absolute;
+			top: 120px;
+			left: -32px;
+			transform: scaleX(-1);
+	width: 32px;
+	height: 64px;
+		background: #232323;
+	border-radius: 0 16px 16px 0;
+	box-shadow: 2px 2px 8px rgba(33,150,243,0.12);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+		z-index: 9999;
+	transition: background 0.2s;
+	font-size: 2em;
+		-webkit-user-select: none;
+		-moz-user-select: none;
+		-ms-user-select: none;
+		user-select: none;
+}
+.mixer-tab-lip:hover {
+		background: #444;
+}
+
+/* Mix Select Menu */
+.mix-select-menu {
+	color: #111;
+	text-decoration: none;
+	position: absolute;
+	top: 60px;
+	left: -140px;
+	width: 140px;
+	background: #fff;
+	border-radius: 16px 0 0 16px;
+	box-shadow: -2px 2px 16px rgba(33,150,243,0.18);
+	border-right: none;
+	border-left: 1px solid #e3f2fd;
+	padding: 0;
+	display: none;
+	flex-direction: column;
+	z-index: 120;
+	animation: fadeIn 0.2s;
+}
+@keyframes fadeIn {
+	from { opacity: 0; right: -250px; }
+	to { opacity: 1; right: -220px; }
+}
+.mix-select-menu.open {
+	display: flex;
+	left: -140px;
+}
+
+/* Hide the tab lip when menu is open */
+body.hide-tab-lip .mixer-container .mixer-tab-lip {
+	display: none !important;
+}
+.mix-select-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 6px 10px 4px 10px;
+	font-size: 0.95em;
+	border-bottom: 1px solid #e3f2fd;
+	font-weight: bold;
+	color: #1976d2;
+}
+.mix-select-close {
+	background: none;
+	border: none;
+	font-size: 1em;
+	color: #1976d2;
+	cursor: pointer;
+}
+.mix-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mix-list li {
+	padding: 6px 10px;
+	font-size: 0.95em;
+	cursor: pointer;
+	color: #111;
+	text-decoration: none;
+	border-bottom: 1px solid #e3f2fd;
+}
+.mix-list li:last-child {
+	border-bottom: none;
+	transition: background 0.15s, color 0.15s;
+}
+.mix-list li:hover {
+	background: #e3f2fd;
+	color: #111;
+	text-decoration: none;
+}
+/* Master button container styling */
+.master-btns {
+	margin-top: 0.5rem;
+	display: flex;
+	gap: 0.5rem;
+}
 /* Icon button styles */
 .icon-btn {
 	width: 28px;
@@ -17,6 +121,7 @@ body {
 	display: grid;
 	place-items: center;
 	min-height: 100vh;
+	position: relative;
 }
 
 main {
