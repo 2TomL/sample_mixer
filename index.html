@@ -11,25 +11,94 @@
     <div class="mixer-container">
         <div class="channel" id="high-channel">
             <h2>High (Hi-Hat)</h2>
-            <canvas class="knob" id="high-volume" width="64" height="64" tabindex="0"></canvas>
-            <button id="high-toggle" title="Play/Pause">▶️</button>
+            <div class="volume-button-knob" id="high-volume-knob" tabindex="0">
+                <svg viewBox="0 0 600 600">
+                    <defs>
+                        <filter id="inset-shadow">
+                            <feOffset dx="0" dy="0"/>
+                            <feGaussianBlur stdDeviation="8" result="offset-blur"/>
+                            <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse"/>
+                            <feFlood flood-color="#000" flood-opacity="0.5" result="color"/>
+                            <feComposite operator="in" in="color" in2="inverse" result="shadow"/>
+                            <feComposite operator="over" in="shadow" in2="SourceGraphic"/>
+                        </filter>
+                        <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#fff" flood-opacity="0.7"/>
+                        </filter>
+                    </defs>
+                    <g class="slider-wrap">
+                        <circle class="circle" cx="300" cy="300" r="270"/>
+                        <g class="gradate" id="high-gradate"></g>
+                        <g>
+                            <rect id="high-slider-shadow" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                            <rect id="high-slider" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+                        <button id="high-toggle" title="Play/Pause">
+                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                        </button>
         </div>
         <div class="channel" id="mid-channel">
             <h2>Mid (Clap)</h2>
-            <canvas class="knob" id="mid-volume" width="64" height="64" tabindex="0"></canvas>
-            <button id="mid-toggle" title="Play/Pause">▶️</button>
+            <div class="volume-button-knob" id="mid-volume-knob" tabindex="0">
+                <svg viewBox="0 0 600 600">
+                    <g class="slider-wrap">
+                        <circle class="circle" cx="300" cy="300" r="270"/>
+                        <g class="gradate" id="mid-gradate"></g>
+                        <g>
+                            <rect id="mid-slider-shadow" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                            <rect id="mid-slider" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+                        <button id="mid-toggle" title="Play/Pause">
+                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                        </button>
+
         </div>
         <div class="channel" id="low-channel">
             <h2>Low (Kick)</h2>
-            <canvas class="knob" id="low-volume" width="64" height="64" tabindex="0"></canvas>
-            <button id="low-toggle" title="Play/Pause">▶️</button>
+            <div class="volume-button-knob" id="low-volume-knob" tabindex="0">
+                <svg viewBox="0 0 600 600">
+                    <g class="slider-wrap">
+                        <circle class="circle" cx="300" cy="300" r="270"/>
+                        <g class="gradate" id="low-gradate"></g>
+                        <g>
+                            <rect id="low-slider-shadow" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                            <rect id="low-slider" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+                        <button id="low-toggle" title="Play/Pause">
+                            <img src="assets/PP_button.png" alt="Play/Pause" style="width:28px;height:28px;object-fit:contain;" />
+                        </button>
+
         </div>
         <div class="master">
             <h2>Master</h2>
-            <canvas class="knob" id="master-volume" width="64" height="64" tabindex="0"></canvas>
+            <div class="volume-button-knob" id="master-volume-knob" tabindex="0">
+                <svg viewBox="0 0 600 600">
+                    <g class="slider-wrap">
+                        <circle class="circle" cx="300" cy="300" r="270"/>
+                        <g class="gradate" id="master-gradate"></g>
+                        <g>
+                            <rect id="master-slider-shadow" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                            <rect id="master-slider" class="slider" x="270" y="70" width="60" height="230" rx="30"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
             <div style="margin-top:0.5rem;display:flex;gap:0.5rem;">
-                <button id="master-toggle" title="Play/Pause">▶️</button>
-                <button id="master-stop" title="Stop & Reset">⏹️</button>
+                                                <button id="master-toggle" title="Play/Pause" aria-label="Play/Pause">
+                                                    <img class="icon-btn" src="assets/PP_button.png" alt="Play/Pause" />
+                                                </button>
+                                                <button id="master-stop" title="Stop & Reset" aria-label="Stop">
+                                                    <img class="icon-btn" src="assets/S_button.png" alt="Stop" />
+                                                </button>
             </div>
         </div>
     </div>

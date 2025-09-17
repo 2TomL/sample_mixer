@@ -18,100 +18,130 @@ let pauseTime = 0;
 let isPlaying = false;
 
 // --- Knob Logic ---
-class Knob {
-	constructor(canvas, initial = 100, onChange) {
-		this.canvas = canvas;
-		this.ctx = canvas.getContext('2d');
-		this.value = initial; // 0-100
-		this.onChange = onChange;
-		this.isDragging = false;
-		this.draw();
-		this.attachEvents();
+// --- SVG Knob Logic ---
+const STEP = 32;
+const DEG_RANGE = 135;
+
+function createSVGKnob({ knobId, gradateId, sliderId, sliderShadowId, initial = 100, onChange }) {
+	const knob = document.getElementById(knobId);
+	const gradateGroup = document.getElementById(gradateId);
+	const slider = document.getElementById(sliderId);
+	const sliderShadow = document.getElementById(sliderShadowId);
+	let value = initial;
+
+	// Gradate lines
+	const gradateLineTemplate = (deg, hue) =>
+		`<line data-deg="${deg}" class="active" style="--deg: ${deg}deg; --h: ${hue}" x1="300" y1="30" x2="300" y2="70" />`;
+	let gradateLines = ``;
+	const Q = DEG_RANGE / STEP;
+	for (let i = DEG_RANGE * -1; i <= DEG_RANGE; i += Q) {
+		gradateLines += gradateLineTemplate(i, i + DEG_RANGE * 2);
 	}
-	draw() {
-		const ctx = this.ctx;
-		const w = this.canvas.width;
-		const h = this.canvas.height;
-		ctx.clearRect(0, 0, w, h);
-		// Draw base
-		ctx.save();
-		ctx.translate(w/2, h/2);
-		ctx.beginPath();
-		ctx.arc(0, 0, 28, 0, 2*Math.PI);
-		ctx.fillStyle = '#292929';
-		ctx.shadowColor = '#000';
-		ctx.shadowBlur = 4;
-		ctx.fill();
-		ctx.shadowBlur = 0;
-		// Draw arc
-		const start = 0.75 * Math.PI;
-		const end = 2.25 * Math.PI;
-		ctx.beginPath();
-		ctx.arc(0, 0, 24, start, end);
-		ctx.strokeStyle = '#444';
-		ctx.lineWidth = 6;
-		ctx.stroke();
-		// Draw value arc
-		const angle = start + (end-start) * (this.value/100);
-		ctx.beginPath();
-		ctx.arc(0, 0, 24, start, angle);
-		ctx.strokeStyle = '#1e90ff';
-		ctx.lineWidth = 6;
-		ctx.stroke();
-	// Draw knob pointer
-	ctx.rotate(angle - start + 0.75 * Math.PI + (2/3) * Math.PI + 0.0667 * Math.PI - (1/3) * Math.PI + (1/6) * Math.PI - (2/30) * Math.PI); // nog 1min terug naar links
-	ctx.beginPath();
-	ctx.moveTo(0,0);
-	ctx.lineTo(0,-18);
-	ctx.strokeStyle = '#fff';
-	ctx.lineWidth = 3;
-	ctx.stroke();
-	ctx.restore();
-		// Draw value text
-		ctx.save();
-		ctx.translate(w/2, h/2);
-		ctx.font = 'bold 15px Arial';
-		ctx.fillStyle = '#fff';
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'middle';
-		ctx.fillText(Math.round(this.value), 0, 20);
-		ctx.restore();
-	}
-	setValue(val) {
-		this.value = Math.max(0, Math.min(100, val));
-		this.draw();
-		if (this.onChange) this.onChange(this.value);
-	}
-	attachEvents() {
-		let lastY = 0;
-		this.canvas.addEventListener('mousedown', e => {
-			this.isDragging = true;
-			lastY = e.clientY;
-			this.canvas.setPointerCapture(e.pointerId || 1);
-		});
-		window.addEventListener('mousemove', e => {
-			if (this.isDragging) {
-				const dy = lastY - e.clientY;
-				lastY = e.clientY;
-				this.setValue(this.value + dy);
-			}
-		});
-		window.addEventListener('mouseup', e => {
-			this.isDragging = false;
-		});
-		// Keyboard
-		this.canvas.addEventListener('keydown', e => {
-			if (e.key === 'ArrowUp') this.setValue(this.value + 1);
-			if (e.key === 'ArrowDown') this.setValue(this.value - 1);
-		});
-		// Mouse wheel
-		this.canvas.addEventListener('wheel', e => {
-			e.preventDefault();
-			this.setValue(this.value - e.deltaY/10);
+	gradateGroup.innerHTML = gradateLines;
+	const gradateLineEls = gradateGroup.querySelectorAll("line");
+
+	function deactiveAll() {
+		gradateLineEls.forEach((l) => {
+			l.classList.remove("active");
 		});
 	}
-	getValue() { return this.value; }
-	setFromExternal(val) { this.value = val; this.draw(); }
+	function active(v) {
+		for (let i = 0; i < gradateLineEls.length; i++) {
+			const l = gradateLineEls[i];
+			if (parseFloat(l.dataset.deg) >= v) l.classList.add("active");
+		}
+	}
+	function setValue(v) {
+		value = Math.max(DEG_RANGE * -1, Math.min(DEG_RANGE, v));
+		deactiveAll();
+		active(value);
+		slider.style.setProperty("--deg", `${value}deg`);
+		sliderShadow.style.setProperty("--deg", `${value}deg`);
+		slider.style.setProperty("--h", `${value * 1 + DEG_RANGE * 2}`);
+		if (onChange) onChange(getPercent());
+	}
+	function getPercent() {
+		// Mapping: 100% is rechts (DEG_RANGE), 0% is links (-DEG_RANGE)
+		return Math.round(((value + DEG_RANGE) / (DEG_RANGE * 2)) * 100);
+	}
+	function setByPercent(percent) {
+		// Mapping: 100% is rechts (DEG_RANGE), 0% is links (-DEG_RANGE)
+		value = ((percent / 100) * (DEG_RANGE * 2)) - DEG_RANGE;
+		setValue(value);
+	}
+	// Mouse/touch events
+	function setByCoords(clientX, clientY) {
+		const rect = knob.getBoundingClientRect();
+		const CX = rect.width / 2;
+		const CY = rect.height / 2;
+		const x = clientX - rect.left;
+		const y = clientY - rect.top;
+		// Draai 90 graden zodat 0 graden boven is, 100% rechtsboven
+		const r = Math.atan2(y - CY, x - CX);
+		let deg = (r * 180) / Math.PI + 90;
+		// Normaliseer naar [-180, 180]
+		if (deg > 180) deg -= 360;
+		// Clamp binnen bereik
+		let v = deg;
+		v = v <= DEG_RANGE * -1 ? DEG_RANGE * -1 : v;
+		v = v >= DEG_RANGE ? DEG_RANGE : v;
+		setValue(v);
+	}
+	// Drag functionaliteit
+	let dragging = false;
+	function onPointerMove(e) {
+		if (!dragging) return;
+		let clientX, clientY;
+		if (e.touches && e.touches.length) {
+			clientX = e.touches[0].clientX;
+			clientY = e.touches[0].clientY;
+		} else {
+			clientX = e.clientX;
+			clientY = e.clientY;
+		}
+		setByCoords(clientX, clientY);
+	}
+	function stopDrag() {
+		dragging = false;
+		knob.classList.remove("without-animate");
+		knob.style.cursor = "unset";
+		window.removeEventListener('mousemove', onPointerMove);
+		window.removeEventListener('mouseup', stopDrag);
+		window.removeEventListener('touchmove', onPointerMove);
+		window.removeEventListener('touchend', stopDrag);
+	}
+	function startDrag(e) {
+		dragging = true;
+		knob.classList.add("without-animate");
+		knob.style.cursor = "grabbing";
+		onPointerMove(e);
+		window.addEventListener('mousemove', onPointerMove);
+		window.addEventListener('mouseup', stopDrag);
+		window.addEventListener('touchmove', onPointerMove);
+		window.addEventListener('touchend', stopDrag);
+		e.preventDefault();
+	}
+	knob.addEventListener('mousedown', startDrag);
+	knob.addEventListener('touchstart', startDrag);
+	knob.addEventListener('click', (e) => {
+		if (!dragging) setByCoords(e.clientX, e.clientY);
+	});
+	// Keyboard
+	knob.addEventListener('keydown', e => {
+		if (e.key === 'ArrowUp') setByPercent(getPercent() + 1);
+		if (e.key === 'ArrowDown') setByPercent(getPercent() - 1);
+	});
+	// Mouse wheel
+	knob.addEventListener('wheel', e => {
+		e.preventDefault();
+		setByPercent(getPercent() - e.deltaY / 10);
+	});
+	// Init
+	setByPercent(initial);
+	return {
+		set: setByPercent,
+		get: getPercent
+	};
 }
 
 // --- Mixer Logic ---
@@ -208,26 +238,44 @@ const knobInstances = {};
 
 // UI Event Listeners
 window.addEventListener('DOMContentLoaded', async () => {
-	// Knobs
-	['low', 'mid', 'high'].forEach(name => {
-		const canvas = document.getElementById(name + '-volume');
-		knobInstances[name] = new Knob(canvas, 100, v => updateVolume(name, v));
+	// SVG Knobs
+	knobInstances.high = createSVGKnob({
+		knobId: 'high-volume-knob',
+		gradateId: 'high-gradate',
+		sliderId: 'high-slider',
+		sliderShadowId: 'high-slider-shadow',
+		initial: 100,
+		onChange: v => updateVolume('high', v)
 	});
-	const masterCanvas = document.getElementById('master-volume');
-	knobInstances.master = new Knob(masterCanvas, 100, v => updateMasterVolume(v));
+	knobInstances.mid = createSVGKnob({
+		knobId: 'mid-volume-knob',
+		gradateId: 'mid-gradate',
+		sliderId: 'mid-slider',
+		sliderShadowId: 'mid-slider-shadow',
+		initial: 100,
+		onChange: v => updateVolume('mid', v)
+	});
+	knobInstances.low = createSVGKnob({
+		knobId: 'low-volume-knob',
+		gradateId: 'low-gradate',
+		sliderId: 'low-slider',
+		sliderShadowId: 'low-slider-shadow',
+		initial: 100,
+		onChange: v => updateVolume('low', v)
+	});
+	knobInstances.master = createSVGKnob({
+		knobId: 'master-volume-knob',
+		gradateId: 'master-gradate',
+		sliderId: 'master-slider',
+		sliderShadowId: 'master-slider-shadow',
+		initial: 100,
+		onChange: v => updateMasterVolume(v)
+	});
 
 	await loadAllSamples();
 
 
-	// Play/Pause toggle per kanaal
-	function setToggleState(name) {
-		const btn = document.getElementById(name+'-toggle');
-		if (sources[name]) {
-			btn.textContent = '⏸️';
-		} else {
-			btn.textContent = '▶️';
-		}
-	}
+	// Play/Pause toggle per kanaal (alleen PNG-iconen, geen textContent)
 	['low','mid','high'].forEach(name => {
 		const btn = document.getElementById(name+'-toggle');
 		btn.onclick = () => {
@@ -236,35 +284,17 @@ window.addEventListener('DOMContentLoaded', async () => {
 			} else {
 				playChannel(name);
 			}
-			setToggleState(name);
 		};
-		setToggleState(name);
 	});
 
-	// Update knopstatus als alles gepauzeerd of gestart wordt
-	function updateAllToggleStates() {
-		['low','mid','high'].forEach(setToggleState);
-		setMasterToggleState();
-	}
-
-	// Master play/pause knop
-	function setMasterToggleState() {
-		const btn = document.getElementById('master-toggle');
-		if (isPlaying) {
-			btn.textContent = '⏸️';
-		} else {
-			btn.textContent = '▶️';
-		}
-	}
+	// Master play/pause knop (alleen PNG-icoon)
 	document.getElementById('master-toggle').onclick = () => {
 		if (!isPlaying) {
 			resumeAll();
 		} else {
 			pauseAll();
 		}
-		updateAllToggleStates();
 	};
-	setMasterToggleState();
 
 	// Master stop knop
 	document.getElementById('master-stop').onclick = () => {
